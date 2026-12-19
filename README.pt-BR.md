@@ -7,6 +7,11 @@ No graphical desktop, browser, API token or external Python dependencies.
 English UI for possible future international distribution. No official affiliation
 with Proxmox.
 
+## Créditos do projeto
+
+- **Gilberto Ferreira — Konnecta Consultoria Ltda.** — idealizador e mantenedor do projeto.
+- **ChatGPT (OpenAI)** — colaborador de desenvolvimento com inteligência artificial, auxiliando na implementação, testes automatizados e documentação.
+
 ## Capturas de tela
 
 Painel do Proxmox VE (v0.5.1), em um ambiente de testes.
@@ -365,5 +370,4 @@ Referências oficiais usadas no desenvolvimento:
     python3 tests/smoke_zfs.py
     ./build.sh
 
-Source supplied to Konnecta for review and further development. Public
-source-code license not yet selected; decide before publication.
+Código-fonte licenciado sob a [GNU General Public License v3.0](LICENSE).

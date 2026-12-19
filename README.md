@@ -12,6 +12,11 @@ with or endorsed by Proxmox.
 
 [Documentação completa em português (Brasil)](README.pt-BR.md)
 
+## Project credits
+
+- **Gilberto Ferreira — Konnecta Consultoria Ltda.** — project creator and maintainer.
+- **ChatGPT (OpenAI)** — AI-assisted development collaborator, supporting implementation, automated testing, and documentation.
+
 ## Screenshots
 
 Proxmox VE dashboard (v0.5.1), captured from a test environment.
