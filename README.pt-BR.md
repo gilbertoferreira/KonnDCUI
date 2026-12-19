@@ -7,6 +7,14 @@ No graphical desktop, browser, API token or external Python dependencies.
 English UI for possible future international distribution. No official affiliation
 with Proxmox.
 
+## Capturas de tela
+
+Painel do Proxmox VE (v0.5.1), em um ambiente de testes.
+
+![Visão geral do KonnDCUI no Proxmox VE](docs/screenshots/pve-overview.webp)
+
+Outras telas: [Rede (F2)](docs/screenshots/pve-network.webp) · [Serviços (F3)](docs/screenshots/pve-services.webp) · [Armazenamento (F4)](docs/screenshots/pve-storage.webp) · [Workloads (F5)](docs/screenshots/pve-workloads.webp).
+
 ## Preview release / versão experimental
 
 Validado em Debian genérico, testes unitários e pseudo-terminais em modo demo.

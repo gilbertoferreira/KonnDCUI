@@ -1,0 +1,106 @@
+name: Publish KonnDCUI release preview
+
+# Explicit maintainer action only; regular pushes, PRs and tags never publish.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (must match packaging/control and release notes)'
+        required: true
+        default: '0.5.1'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: konndcui-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact release source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Run unit and console demo tests
+        run: |
+          set -e
+          python3 -m unittest discover -s tests -v
+          python3 tests/smoke_tui.py
+          python3 tests/smoke_provision.py
+          python3 tests/smoke_zfs.py
+
+      - name: Build release package
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(awk '/^Version: / {print $2}' packaging/control)" = "$VERSION"
+          test -s ".github/release-notes/v${VERSION}.md"
+          mkdir -p dist
+          ./build.sh "$PWD/dist/konndcui_${VERSION}_all.deb"
+          test "$(dpkg-deb -f "dist/konndcui_${VERSION}_all.deb" Version)" = "$VERSION"
+          test "$(dpkg-deb -f "dist/konndcui_${VERSION}_all.deb" Architecture)" = all
+          (cd dist && sha256sum "konndcui_${VERSION}_all.deb" > SHA256SUMS)
+          cp ".github/release-notes/v${VERSION}.md" dist/RELEASE-NOTES.md
+
+      - name: Store tested release assets
+        uses: actions/upload-artifact@v7
+        with:
+          name: konndcui-release-assets
+          path: |
+            dist/konndcui_${{ inputs.version }}_all.deb
+            dist/SHA256SUMS
+            dist/RELEASE-NOTES.md
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Download tested assets
+        uses: actions/download-artifact@v8
+        with:
+          name: konndcui-release-assets
+          path: dist
+
+      - name: Publish preview and attach Debian package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          TAG="v$VERSION"
+          (cd dist && sha256sum -c SHA256SUMS)
+          test "$(dpkg-deb -f "dist/konndcui_${VERSION}_all.deb" Version)" = "$VERSION"
+          # Never overwrite an existing release or tag.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to replace it."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "Tag already exists; refusing to replace it."
+            exit 1
+          fi
+          gh release create "$TAG" \
+            "dist/konndcui_${VERSION}_all.deb" dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "KonnDCUI $TAG — Development Preview" \
+            --notes-file dist/RELEASE-NOTES.md \
+            --prerelease --latest=false

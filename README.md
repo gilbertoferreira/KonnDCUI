@@ -12,6 +12,14 @@ with or endorsed by Proxmox.
 
 [Documentação completa em português (Brasil)](README.pt-BR.md)
 
+## Screenshots
+
+Proxmox VE dashboard (v0.5.1), captured from a test environment.
+
+![KonnDCUI overview on Proxmox VE](docs/screenshots/pve-overview.webp)
+
+Additional views: [Network (F2)](docs/screenshots/pve-network.webp) · [Services (F3)](docs/screenshots/pve-services.webp) · [Storage (F4)](docs/screenshots/pve-storage.webp) · [Workloads (F5)](docs/screenshots/pve-workloads.webp).
+
 ## Status
 
 Current development version: **0.5.1** (experimental preview).
@@ -65,8 +73,12 @@ python3 -m unittest discover -s tests -v
 
 The build generates `../konndcui_0.5.1_all.deb`. On GitHub, the CI workflow
 runs the unit tests, builds a Debian package and uploads it as an Actions
-artifact. Release packages are intended to be distributed through GitHub
-Releases when they are explicitly created.
+artifact. Preview releases are published through the manually dispatched **Publish KonnDCUI
+release preview** workflow. Maintainers select the exact package version on the
+main branch; its matching release notes must exist in `.github/release-notes/`.
+The workflow reruns the tests, builds the Debian package, verifies its checksum,
+and publishes the preview with the package and `SHA256SUMS`. Regular CI runs
+do not publish releases.
 
 ## Install and try it
 
