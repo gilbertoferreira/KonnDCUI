@@ -1,0 +1,21 @@
+# Python and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Packaging and local build output
+*.deb
+*.tar.gz
+dist/
+build/
+
+# Editor and local configuration
+.idea/
+.vscode/
+*.swp
+*~
+.env

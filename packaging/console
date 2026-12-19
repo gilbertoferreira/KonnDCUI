@@ -1,0 +1,6 @@
+#!/bin/sh
+# Called by the native getty@tty1.service. No interactive root shell.
+export TERM=linux
+/usr/bin/konndcui --console
+# If the dashboard exits or fails, expose the normal login prompt instead.
+exec /sbin/agetty --noclear - linux

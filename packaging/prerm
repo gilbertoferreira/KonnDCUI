@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+# On upgrades keep the opt-in configuration. On removal restore the native
+# getty config without terminating any live tty1 session.
+if [ "${1:-}" = remove ] && [ -x /usr/sbin/konndcui-console ]; then
+    /usr/sbin/konndcui-console disable || {
+        echo 'Unable to restore tty1 automatically; inspect /etc/systemd/system/getty@tty1.service.d/90-konndcui.conf before removing the package.' >&2
+        exit 1
+    }
+fi
+exit 0

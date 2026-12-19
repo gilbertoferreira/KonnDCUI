@@ -1,0 +1,12 @@
+Package: konndcui
+Version: 0.5.1
+Architecture: all
+Maintainer: Konnecta Consultoria <gilberto.ferreira@konnectati.com.br>
+Section: admin
+Priority: optional
+Depends: libpam0g, libpam-modules, python3 (>= 3.9), systemd, util-linux, iproute2
+Recommends: kbd
+Suggests: iputils-ping, smartmontools
+Description: Independent local terminal console for Proxmox VE and Backup Server
+ Local host diagnostics and authenticated console configuration with opt-in physical console integration,
+ native Linux authentication and separate privileged administration.

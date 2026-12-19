@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+template=/usr/lib/konndcui/90-konndcui.conf
+directory=/etc/systemd/system/getty@tty1.service.d
+target="$directory/90-konndcui.conf"
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo 'Run this helper as root.' >&2
+    exit 1
+fi
+
+reload() {
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+    else
+        echo 'Systemd is not running; configuration will apply on next boot.'
+    fi
+}
+
+case "${1:-}" in
+    enable)
+        if [ -e "$target" ] || [ -L "$target" ]; then
+            if [ -L "$target" ] || ! cmp -s "$template" "$target"; then
+                echo "$target already exists and is not the KonnDCUI template. Refusing to overwrite." >&2
+                exit 1
+            fi
+        else
+            install -d -m 0755 "$directory"
+            install -m 0644 "$template" "$target"
+        fi
+        reload
+        echo 'KonnDCUI configured for tty1 on next boot.'
+        echo 'To activate immediately, from SSH or tty2 (NOT tty1), run:'
+        echo '  systemctl restart getty@tty1.service'
+        echo 'This terminates any current session on tty1.'
+        ;;
+    disable)
+        if [ -e "$target" ] || [ -L "$target" ]; then
+            if [ -L "$target" ] || ! cmp -s "$template" "$target"; then
+                echo "$target was changed outside KonnDCUI. Refusing to delete it." >&2
+                exit 1
+            fi
+            rm -- "$target"
+            rmdir "$directory" 2>/dev/null || true
+        fi
+        reload
+        echo 'Native tty1 login will return on next boot.'
+        echo 'To restore immediately, from SSH or tty2 (NOT tty1), run:'
+        echo '  systemctl restart getty@tty1.service'
+        ;;
+    status)
+        if [ ! -L "$target" ] && [ -f "$target" ] && cmp -s "$template" "$target"; then
+            echo 'KonnDCUI is configured for tty1 (not necessarily currently running).'
+        elif [ -e "$target" ] || [ -L "$target" ]; then
+            echo 'A custom override exists; inspect it manually.'
+        else
+            echo 'KonnDCUI is not configured for tty1.'
+        fi
+        ;;
+    *)
+        echo "Usage: $0 enable|disable|status" >&2
+        exit 2
+        ;;
+esac

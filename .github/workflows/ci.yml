@@ -1,0 +1,52 @@
+name: Test and build Debian package
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run console smoke tests (demo only)
+        run: |
+          python3 tests/smoke_tui.py
+          python3 tests/smoke_provision.py
+          python3 tests/smoke_zfs.py
+
+      - name: Build and verify Debian package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(awk '/^Version: / {print $2}' packaging/control)"
+          test -n "$version"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          mkdir -p dist
+          ./build.sh "$PWD/dist/konndcui_${version}_all.deb"
+          test "$(dpkg-deb -f "dist/konndcui_${version}_all.deb" Version)" = "$version"
+          (cd dist && sha256sum ./*.deb > SHA256SUMS)
+
+      - name: Upload package and checksums
+        uses: actions/upload-artifact@v7
+        with:
+          name: konndcui-debian-package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,5 @@
+#%PAM-1.0
+# Local root password is mandatory, even when the dashboard runs as root.
+# Do not add pam_rootok or nullok.
+auth    required    pam_unix.so
+@include common-account
