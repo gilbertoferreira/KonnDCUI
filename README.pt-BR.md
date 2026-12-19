@@ -10,7 +10,7 @@ with Proxmox.
 ## Créditos do projeto
 
 - **Gilberto Ferreira — Konnecta Consultoria Ltda.** — idealizador e mantenedor do projeto.
-- **ChatGPT (OpenAI)** — colaborador de desenvolvimento com inteligência artificial, auxiliando na implementação, testes automatizados e documentação.
+- **[ChatGPT (OpenAI)](https://chatgpt.com/)** — colaborador de desenvolvimento com inteligência artificial, auxiliando na implementação, testes automatizados e documentação. A coautoria dos commits é registrada pelo [conector oficial ChatGPT Codex](https://github.com/apps/chatgpt-codex-connector).
 
 ## Capturas de tela
 

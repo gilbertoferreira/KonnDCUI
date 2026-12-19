@@ -15,7 +15,7 @@ with or endorsed by Proxmox.
 ## Project credits
 
 - **Gilberto Ferreira — Konnecta Consultoria Ltda.** — project creator and maintainer.
-- **ChatGPT (OpenAI)** — AI-assisted development collaborator, supporting implementation, automated testing, and documentation.
+- **[ChatGPT (OpenAI)](https://chatgpt.com/)** — AI-assisted development collaborator, supporting implementation, automated testing, and documentation. Commit attribution uses the [official ChatGPT Codex Connector](https://github.com/apps/chatgpt-codex-connector).
 
 ## Screenshots
 
